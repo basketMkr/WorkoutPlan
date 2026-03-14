@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Workout + Dieta</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080808; --bg2:#0e0e0e; --bg3:#141414; --bg4:#1a1a1a;
+  --border:#1e1e1e; --text:#d0d0d0; --dim:#444; --dimmer:#2a2a2a; --dimmest:#181818;
+  --blue:#3B82F6; --red:#EF4444; --green:#10B981; --amber:#F59E0B; --purple:#A855F7;
+  --font:'JetBrains Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overscroll-behavior:none;}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=number]{-moz-appearance:textfield;}
+button,textarea{font-family:var(--font);}
+
+#app{max-width:480px;margin:0 auto;padding-bottom:90px;}
+
+/* TOP NAV */
+#top-nav{
+  position:sticky;top:0;z-index:200;
+  background:var(--bg);
+  border-bottom:1px solid var(--bg3);
+}
+.main-tabs{display:flex;padding:10px 14px 0;}
+.main-tab{
+  flex:1;padding:8px 4px;border:none;cursor:pointer;
+  font-size:11px;font-weight:700;letter-spacing:0.5px;
+  background:transparent;color:var(--dim);
+  border-bottom:2px solid transparent;
+  transition:all 0.15s;text-transform:uppercase;
+}
+.main-tab.active{color:#fff;border-bottom-color:#fff;}
+
+/* SHARED HEADER (week nav) */
+#week-header{padding:12px 14px 10px;}
+.week-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.week-title{font-size:20px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
+.phase-badge{font-size:9px;padding:2px 7px;border-radius:4px;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-left:8px;vertical-align:middle;}
+.week-desc{font-size:10px;color:var(--dimmer);margin-top:2px;line-height:1.4;}
+.week-nav{display:flex;gap:4px;flex-shrink:0;}
+.nav-btn{background:var(--bg3);border:none;color:var(--dim);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.nav-btn:active{background:var(--bg4);}
+#timeline{display:flex;gap:2px;margin-bottom:8px;}
+.tl-week{flex:1;border-radius:2px;cursor:pointer;border:1px solid transparent;transition:all 0.15s;display:flex;align-items:center;justify-content:center;}
+.tl-dot{width:3px;height:3px;border-radius:50%;}
+.legend{display:flex;gap:10px;margin-bottom:9px;}
+.legend-item{display:flex;align-items:center;gap:3px;}
+.legend-dot{width:7px;height:7px;border-radius:2px;}
+.legend-label{font-size:9px;}
+
+/* WORKOUT TABS */
+#sess-tabs{display:flex;gap:4px;padding:0 14px 10px;}
+.tab-btn{flex:1;padding:6px 3px;border-radius:6px;border:none;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:0.3px;transition:all 0.15s;position:relative;}
+.tab-check{position:absolute;top:-2px;right:1px;font-size:8px;}
+
+/* SESSION HEADER */
+#sess-header{padding:8px 14px 4px;display:flex;justify-content:space-between;align-items:center;}
+.sess-title{font-size:16px;font-weight:700;}
+.sess-sub{font-size:10px;color:var(--dimmer);margin-top:1px;}
+.done-btn{border:none;border-radius:6px;padding:5px 11px;font-size:10px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+
+/* EXERCISES */
+#exercises{padding:4px 12px;}
+.ex-card{background:var(--bg2);border-radius:9px;margin-bottom:7px;overflow:hidden;}
+.ex-head{padding:9px 12px 6px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--bg3);}
+.ex-head.cardio{border-bottom:none;}
+.ex-name{font-size:12px;font-weight:600;line-height:1.3;}
+.ex-note{font-size:9px;color:#F59E0B99;margin-top:2px;}
+.ex-meta{font-size:9px;color:var(--dimmest);text-align:right;line-height:1.6;flex-shrink:0;margin-left:8px;}
+.sets-grid{padding:6px 12px 9px;}
+.sets-header{display:grid;grid-template-columns:20px 1fr 1fr 78px;gap:4px;margin-bottom:4px;}
+.sets-header span{font-size:8px;color:#222;text-align:center;}
+.set-row{display:grid;grid-template-columns:20px 1fr 1fr 78px;gap:4px;margin-bottom:4px;align-items:center;}
+.set-num{font-size:9px;color:#2a2a2a;text-align:center;font-weight:700;}
+.set-input{background:var(--bg3);border:1px solid var(--border);border-radius:5px;font-size:13px;font-weight:700;padding:6px 4px;width:100%;text-align:center;outline:none;transition:border-color 0.15s;}
+.set-input:focus{border-color:#333;}
+.set-prev{font-size:10px;color:#3a3a3a;text-align:center;background:var(--bg3);border-radius:5px;padding:4px 3px;line-height:1.3;}
+.notes-section{margin:6px 0 12px;}
+.notes-label{font-size:9px;color:#252525;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.notes-input{width:100%;background:var(--bg2);border:1px solid var(--bg3);border-radius:8px;color:#484848;font-size:11px;padding:8px 10px;resize:none;outline:none;}
+.notes-input:focus{border-color:#202020;}
+.history-section{margin-top:20px;}
+.history-title{font-size:9px;color:#1e1e1e;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.history-row{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:6px;margin-bottom:2px;cursor:pointer;border-left:2px solid transparent;transition:all 0.1s;}
+.history-info{display:flex;align-items:center;gap:7px;}
+.history-week{font-size:11px;width:64px;}
+.history-phase{font-size:9px;}
+.history-dots{display:flex;gap:3px;}
+.history-dot{width:6px;height:6px;border-radius:2px;}
+
+/* ── DIETA ── */
+#diet-view{padding:0 12px;}
+
+.diet-day-toggle{display:flex;gap:4px;margin:12px 0 10px;}
+.day-toggle-btn{
+  flex:1;padding:8px 4px;border:none;border-radius:7px;cursor:pointer;
+  font-size:10px;font-weight:700;letter-spacing:0.5px;transition:all 0.15s;
+  text-transform:uppercase;
+}
+
+.macro-bar-wrap{margin-bottom:14px;}
+.macro-title{font-size:9px;color:var(--dimmer);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.macro-cards{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-bottom:10px;}
+.macro-card{background:var(--bg2);border-radius:8px;padding:10px 6px;text-align:center;border:1px solid var(--bg3);}
+.macro-card-val{font-size:16px;font-weight:800;line-height:1;}
+.macro-card-unit{font-size:8px;color:var(--dimmer);margin-top:2px;}
+.macro-card-label{font-size:8px;color:var(--dimmer);margin-top:3px;letter-spacing:0.5px;}
+
+.macro-split{margin-bottom:12px;}
+.macro-split-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.macro-split-name{font-size:10px;color:var(--dim);width:70px;flex-shrink:0;}
+.macro-split-bar-bg{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.macro-split-bar{height:100%;border-radius:3px;transition:width 0.4s;}
+.macro-split-val{font-size:10px;font-weight:700;width:55px;text-align:right;flex-shrink:0;}
+
+.meals-section{margin-bottom:16px;}
+.meals-label{font-size:9px;color:var(--dimmer);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.meal-card{background:var(--bg2);border-radius:9px;margin-bottom:6px;overflow:hidden;border:1px solid var(--bg3);}
+.meal-head{padding:9px 12px 7px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.meal-time{font-size:10px;color:var(--dim);}
+.meal-name{font-size:12px;font-weight:700;color:#c0c0c0;margin:1px 0;}
+.meal-kcal{font-size:10px;font-weight:700;flex-shrink:0;}
+.meal-body{padding:0 12px 10px;display:none;}
+.meal-body.open{display:block;}
+.meal-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--bg3);}
+.meal-item:last-child{border-bottom:none;}
+.meal-item-name{font-size:11px;color:#888;}
+.meal-item-qty{font-size:11px;color:var(--dim);}
+.meal-item-macro{font-size:9px;color:#333;margin-top:1px;}
+
+.diet-note{background:var(--bg2);border-radius:9px;padding:12px;border:1px solid var(--bg3);margin-bottom:12px;}
+.diet-note-title{font-size:9px;color:var(--dimmer);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.diet-note-text{font-size:11px;color:#484848;line-height:1.6;}
+
+.rules-section{margin-bottom:16px;}
+.rules-title{font-size:9px;color:var(--dimmer);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.rule-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--bg3);}
+.rule-item:last-child{border-bottom:none;}
+.rule-icon{font-size:13px;flex-shrink:0;margin-top:1px;}
+.rule-text{font-size:11px;color:#555;line-height:1.5;}
+.rule-text strong{color:#888;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP NAVIGATION -->
+  <div id="top-nav">
+    <div class="main-tabs">
+      <button class="main-tab active" id="tab-workout" onclick="switchMain('workout')">🏋️ Allenamento</button>
+      <button class="main-tab" id="tab-diet" onclick="switchMain('diet')">🥗 Dieta</button>
+    </div>
+
+    <!-- Shared week header -->
+    <div id="week-header">
+      <div class="week-row">
+        <div>
+          <div>
+            <span class="week-title" id="week-label">Settimana 1</span>
+            <span class="phase-badge" id="phase-badge"></span>
+          </div>
+          <div class="week-desc" id="week-desc"></div>
+        </div>
+        <div class="week-nav">
+          <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+          <button class="nav-btn" onclick="changeWeek(1)">›</button>
+        </div>
+      </div>
+      <div id="timeline"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#3B82F6"></div><span class="legend-label" style="color:#3B82F6">Fase 1</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#10B981"></div><span class="legend-label" style="color:#10B981">Fase 2</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F59E0B"></div><span class="legend-label" style="color:#F59E0B">Fase 3</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#221a00"></div><span class="legend-label" style="color:#333">Scarico</span></div>
+      </div>
+    </div>
+
+    <!-- Workout session tabs -->
+    <div id="sess-tabs"></div>
+  </div>
+
+  <!-- WORKOUT VIEW -->
+  <div id="workout-view">
+    <div id="sess-header">
+      <div>
+        <div class="sess-title" id="sess-title"></div>
+        <div class="sess-sub" id="sess-sub"></div>
+      </div>
+      <button class="done-btn" id="done-btn" onclick="toggleDone()"></button>
+    </div>
+    <div id="exercises"></div>
+  </div>
+
+  <!-- DIET VIEW -->
+  <div id="diet-view" style="display:none;">
+    <div class="diet-day-toggle">
+      <button class="day-toggle-btn" id="btn-train" onclick="setDayType('train')">💪 Giorno Allenamento</button>
+      <button class="day-toggle-btn" id="btn-rest" onclick="setDayType('rest')">😴 Giorno Riposo</button>
+    </div>
+    <div id="diet-content"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── WORKOUT DATA ──────────────────────────────────────────────────────────────
+const PHASES = {
+  1:{label:"Fase 1",sub:"Adattamento",desc:"Impara i movimenti. Tecnica prima del carico.",color:"#3B82F6"},
+  2:{label:"Fase 2",sub:"Forza + Ipertrofia",desc:"Carichi pesanti sui compound. Volume in aumento.",color:"#10B981"},
+  3:{label:"Fase 3",sub:"Intensità + Recomp.",desc:"Massima intensità. Superset e drop set.",color:"#F59E0B"},
+};
+const getPhase=w=>w<=4?1:w<=8?2:3;
+const isDeload=w=>[4,8,12].includes(w);
+
+const SESSIONS={
+  1:{
+    "Upper A":{label:"Upper A",sub:"Forza",color:"#3B82F6",dimColor:"#1e3a5f",icon:"💪",ex:[
+      {n:"Panca piana con bilanciere",s:4,r:"5-6",rest:"3 min"},
+      {n:"Trazioni / Lat machine",s:4,r:"5-6",rest:"3 min"},
+      {n:"Military press bilanciere",s:3,r:"6-8",rest:"2 min"},
+      {n:"Rematore con bilanciere",s:3,r:"6-8",rest:"2 min"},
+      {n:"Curl bicipiti bilanciere",s:3,r:"8",rest:"90 sec"},
+      {n:"French press tricipiti",s:3,r:"8",rest:"90 sec"},
+      {n:"Cardio — 15 min moderato",s:1,r:"15 min",rest:"-",cardio:true},
+    ]},
+    "Lower A":{label:"Lower A",sub:"Forza",color:"#EF4444",dimColor:"#5f1e1e",icon:"🦵",ex:[
+      {n:"Squat con bilanciere",s:4,r:"5-6",rest:"3 min"},
+      {n:"Romanian Deadlift manubri",s:4,r:"6-8",rest:"3 min"},
+      {n:"Leg press",s:3,r:"8-10",rest:"2 min"},
+      {n:"Leg curl",s:3,r:"8-10",rest:"2 min"},
+      {n:"Calf raises in piedi",s:4,r:"12",rest:"90 sec"},
+      {n:"Plank",s:3,r:"45 sec",rest:"60 sec",time:true},
+      {n:"Cardio — 15 min moderato",s:1,r:"15 min",rest:"-",cardio:true},
+    ]},
+    "Upper B":{label:"Upper B",sub:"Volume",color:"#10B981",dimColor:"#1a4a35",icon:"🔥",ex:[
+      {n:"Panca inclinata manubri",s:4,r:"10-12",rest:"90 sec"},
+      {n:"Lat machine presa stretta",s:4,r:"10-12",rest:"90 sec"},
+      {n:"Alzate laterali manubri",s:3,r:"15",rest:"60 sec"},
+      {n:"Pulley basso",s:3,r:"12-15",rest:"90 sec"},
+      {n:"Croci ai cavi (basso→alto)",s:3,r:"15",rest:"60 sec"},
+      {n:"Curl a martello manubri",s:3,r:"12",rest:"60 sec"},
+      {n:"Push down ai cavi",s:3,r:"12",rest:"60 sec"},
+      {n:"Cardio HIIT — 8 round",s:1,r:"20 min",rest:"-",cardio:true},
+    ]},
+    "Lower B":{label:"Lower B",sub:"Metabolico",color:"#F59E0B",dimColor:"#4a3010",icon:"⚡",ex:[
+      {n:"Goblet squat kettlebell",s:4,r:"12",rest:"90 sec"},
+      {n:"Affondi camminati manubri",s:3,r:"12/gamba",rest:"90 sec"},
+      {n:"Stacco sumo manubri",s:4,r:"12",rest:"90 sec"},
+      {n:"Leg extension",s:3,r:"15",rest:"60 sec"},
+      {n:"Leg curl",s:3,r:"15",rest:"60 sec"},
+      {n:"Calf raises seduto",s:4,r:"15",rest:"60 sec"},
+      {n:"Ab wheel rollout",s:3,r:"10",rest:"60 sec"},
+      {n:"Cardio — 25 min sostenuto",s:1,r:"25 min",rest:"-",cardio:true},
+    ]},
+  },
+  2:{
+    "Upper A":{label:"Upper A",sub:"Forza massimale",color:"#3B82F6",dimColor:"#1e3a5f",icon:"💪",ex:[
+      {n:"Panca piana con bilanciere",s:5,r:"3-5",rest:"3 min",note:"~85% 1RM"},
+      {n:"Trazioni zavorrate / Lat machine",s:5,r:"4-6",rest:"3 min"},
+      {n:"Military press bilanciere",s:4,r:"5-6",rest:"2 min"},
+      {n:"Rematore con bilanciere",s:4,r:"5-6",rest:"2 min"},
+      {n:"Panca inclinata manubri",s:3,r:"8-10",rest:"90 sec"},
+      {n:"Curl bicipiti bilanciere",s:3,r:"8-10",rest:"90 sec"},
+      {n:"Skull crusher bilanciere",s:3,r:"8-10",rest:"90 sec"},
+      {n:"Cardio — 20 min moderato",s:1,r:"20 min",rest:"-",cardio:true},
+    ]},
+    "Lower A":{label:"Lower A",sub:"Forza massimale",color:"#EF4444",dimColor:"#5f1e1e",icon:"🦵",ex:[
+      {n:"Squat con bilanciere",s:5,r:"3-5",rest:"3 min",note:"~85% 1RM"},
+      {n:"Stacco da terra bilanciere",s:4,r:"4-5",rest:"3 min",note:"Tecnica acquisita in Fase 1!"},
+      {n:"Leg press",s:4,r:"8-10",rest:"2 min"},
+      {n:"Romanian Deadlift manubri",s:3,r:"10-12",rest:"2 min"},
+      {n:"Leg curl",s:3,r:"10-12",rest:"90 sec"},
+      {n:"Calf raises in piedi",s:4,r:"12-15",rest:"90 sec"},
+      {n:"Hollow body hold",s:3,r:"30 sec",rest:"60 sec",time:true},
+      {n:"Cardio — 20 min moderato",s:1,r:"20 min",rest:"-",cardio:true},
+    ]},
+    "Upper B":{label:"Upper B",sub:"Ipertrofia",color:"#10B981",dimColor:"#1a4a35",icon:"🔥",ex:[
+      {n:"Panca piana manubri",s:4,r:"8-10",rest:"90 sec"},
+      {n:"Lat machine presa larga",s:4,r:"8-10",rest:"90 sec"},
+      {n:"Alzate laterali manubri",s:4,r:"12-15",rest:"60 sec"},
+      {n:"Pulley basso presa stretta",s:4,r:"10-12",rest:"90 sec"},
+      {n:"Croci ai cavi (alto→basso)",s:3,r:"12-15",rest:"60 sec"},
+      {n:"Facepull ai cavi",s:3,r:"15",rest:"60 sec"},
+      {n:"Curl inclinato manubri",s:3,r:"10-12",rest:"60 sec"},
+      {n:"Dips alle parallele",s:3,r:"10-12",rest:"90 sec"},
+      {n:"Cardio HIIT — 10 round",s:1,r:"25 min",rest:"-",cardio:true},
+    ]},
+    "Lower B":{label:"Lower B",sub:"Ipertrofia + Metabolico",color:"#F59E0B",dimColor:"#4a3010",icon:"⚡",ex:[
+      {n:"Front squat / Hack squat",s:4,r:"10-12",rest:"2 min"},
+      {n:"Affondi bulgari manubri",s:4,r:"10/gamba",rest:"2 min",note:"Difficile ma efficacissimo"},
+      {n:"Stacco rumeno bilanciere",s:4,r:"10-12",rest:"90 sec"},
+      {n:"Leg extension",s:3,r:"15",rest:"60 sec"},
+      {n:"Leg curl sdraiato",s:3,r:"15",rest:"60 sec"},
+      {n:"Calf raises seduto",s:4,r:"15-20",rest:"60 sec"},
+      {n:"Ab wheel rollout",s:4,r:"12",rest:"60 sec"},
+      {n:"Cardio — 30 min sostenuto",s:1,r:"30 min",rest:"-",cardio:true},
+    ]},
+  },
+  3:{
+    "Upper A":{label:"Upper A",sub:"Intensità massima",color:"#3B82F6",dimColor:"#1e3a5f",icon:"💪",ex:[
+      {n:"Panca piana bilanciere",s:5,r:"3-4",rest:"3 min",note:"Batti il record Fase 2"},
+      {n:"Trazioni zavorrate",s:5,r:"4-5",rest:"3 min"},
+      {n:"Military press bilanciere",s:4,r:"4-5",rest:"2 min"},
+      {n:"Rematore bilanciere",s:4,r:"4-5",rest:"2 min"},
+      {n:"SUPERSET: Panca inclinata + Croci",s:3,r:"10+12",rest:"90 sec",superset:true},
+      {n:"SUPERSET: Curl + Push down",s:3,r:"12+12",rest:"90 sec",superset:true},
+      {n:"Cardio — 25 min moderato",s:1,r:"25 min",rest:"-",cardio:true},
+    ]},
+    "Lower A":{label:"Lower A",sub:"Intensità massima",color:"#EF4444",dimColor:"#5f1e1e",icon:"🦵",ex:[
+      {n:"Squat con bilanciere",s:5,r:"3-4",rest:"3 min",note:"Batti il record Fase 2"},
+      {n:"Stacco da terra bilanciere",s:4,r:"3-5",rest:"3 min"},
+      {n:"Leg press",s:4,r:"10-12",rest:"2 min"},
+      {n:"SUPERSET: Leg curl + Leg extension",s:4,r:"12+12",rest:"90 sec",superset:true},
+      {n:"Affondi bulgari",s:3,r:"10/gamba",rest:"90 sec"},
+      {n:"Calf raises in piedi",s:5,r:"15",rest:"60 sec"},
+      {n:"Plank laterale",s:3,r:"30 sec/lato",rest:"60 sec",time:true},
+      {n:"Cardio — 25 min moderato",s:1,r:"25 min",rest:"-",cardio:true},
+    ]},
+    "Upper B":{label:"Upper B",sub:"Volume + Drop Set",color:"#10B981",dimColor:"#1a4a35",icon:"🔥",ex:[
+      {n:"Panca manubri — DROP SET",s:4,r:"10+8+6",rest:"2 min",dropset:true},
+      {n:"Lat machine — DROP SET",s:4,r:"10+8+6",rest:"2 min",dropset:true},
+      {n:"SUPERSET: Alzate laterali + Facepull",s:4,r:"15+15",rest:"60 sec",superset:true},
+      {n:"Pulley basso",s:4,r:"12",rest:"90 sec"},
+      {n:"Croci ai cavi",s:3,r:"15",rest:"60 sec"},
+      {n:"SUPERSET: Curl martello + Dips",s:3,r:"12+12",rest:"90 sec",superset:true},
+      {n:"Cardio HIIT — 12 round",s:1,r:"30 min",rest:"-",cardio:true},
+    ]},
+    "Lower B":{label:"Lower B",sub:"Metabolico Avanzato",color:"#F59E0B",dimColor:"#4a3010",icon:"⚡",ex:[
+      {n:"Front squat — DROP SET",s:4,r:"10+8+6",rest:"2 min",dropset:true},
+      {n:"Stacco rumeno bilanciere",s:4,r:"10-12",rest:"90 sec"},
+      {n:"SUPERSET: Leg press + Affondi",s:4,r:"12+10",rest:"2 min",superset:true},
+      {n:"SUPERSET: Leg curl + Leg extension",s:4,r:"15+15",rest:"90 sec",superset:true},
+      {n:"Calf raises seduto — DROP SET",s:4,r:"15+12+10",rest:"60 sec",dropset:true},
+      {n:"Ab wheel rollout",s:4,r:"12",rest:"60 sec"},
+      {n:"Cardio — 35 min sostenuto",s:1,r:"35 min",rest:"-",cardio:true},
+    ]},
+  }
+};
+const SESSION_ORDER=["Upper A","Lower A","Upper B","Lower B"];
+
+// ─── DIET DATA ─────────────────────────────────────────────────────────────────
+// Base: 32aa, 180cm, 80kg, BMR 1763, TDEE ~2450
+// Obiettivo: recomposizione (deficit moderato + proteine alte)
+const DIET = {
+  1: { // Fase 1 - Adattamento
+    note: "Deficit moderato: -250 kcal sul TDEE. Proteine alte per preservare il muscolo mentre il corpo si adatta all'allenamento.",
+    train: {
+      kcal: 2200, prot: 165, carb: 220, fat: 65,
+      meals: [
+        { time:"07:00", name:"Colazione", kcal:420, items:[
+          {f:"Fiocchi d'avena",q:"80g",m:"~300 kcal · C:54g P:10g"},
+          {f:"Albumi d'uovo",q:"3 (o 1 uovo intero + 2 albumi)",m:"~80 kcal · P:18g"},
+          {f:"Latte parziale",q:"100ml",m:"~50 kcal"},
+          {f:"Caffè senza zucchero",q:"1",m:"—"},
+        ]},
+        { time:"10:00", name:"Spuntino pre-workout", kcal:250, items:[
+          {f:"Yogurt greco 0%",q:"150g",m:"~85 kcal · P:15g"},
+          {f:"Banana",q:"1 media",m:"~90 kcal · C:23g"},
+          {f:"Mandorle",q:"15g",m:"~90 kcal · F:7g"},
+        ]},
+        { time:"12:30", name:"Pranzo (post-workout)", kcal:580, items:[
+          {f:"Petto di pollo",q:"180g",m:"~300 kcal · P:54g"},
+          {f:"Riso basmati",q:"80g secco",m:"~280 kcal · C:63g"},
+          {f:"Verdure grigliate",q:"200g",m:"~50 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal · F:10g"},
+        ]},
+        { time:"16:30", name:"Spuntino pomeriggio", kcal:200, items:[
+          {f:"Ricotta magra",q:"150g",m:"~130 kcal · P:18g"},
+          {f:"Frutta di stagione",q:"150g",m:"~70 kcal · C:17g"},
+        ]},
+        { time:"20:00", name:"Cena", kcal:580, items:[
+          {f:"Salmone / Merluzzo",q:"200g",m:"~280 kcal · P:44g F:12g"},
+          {f:"Patate al forno",q:"150g",m:"~120 kcal · C:28g"},
+          {f:"Insalata mista",q:"abbondante",m:"~30 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"22:00", name:"Pre-nanna (opzionale)", kcal:170, items:[
+          {f:"Fiocchi di latte",q:"150g",m:"~140 kcal · P:22g"},
+          {f:"Mirtilli",q:"50g",m:"~30 kcal"},
+        ]},
+      ]
+    },
+    rest: {
+      kcal: 1950, prot: 160, carb: 170, fat: 65,
+      meals: [
+        { time:"08:00", name:"Colazione", kcal:380, items:[
+          {f:"Uova intere",q:"3",m:"~210 kcal · P:18g F:14g"},
+          {f:"Pane integrale",q:"40g",m:"~100 kcal · C:20g"},
+          {f:"Pomodoro + cetriolo",q:"a piacere",m:"~30 kcal"},
+          {f:"Caffè senza zucchero",q:"1",m:"—"},
+        ]},
+        { time:"11:00", name:"Spuntino", kcal:180, items:[
+          {f:"Yogurt greco 0%",q:"150g",m:"~85 kcal · P:15g"},
+          {f:"Noci",q:"15g",m:"~100 kcal · F:10g"},
+        ]},
+        { time:"13:30", name:"Pranzo", kcal:530, items:[
+          {f:"Tonno al naturale",q:"160g",m:"~170 kcal · P:38g"},
+          {f:"Legumi misti (ceci/lenticchie)",q:"150g cotti",m:"~170 kcal · C:28g P:10g"},
+          {f:"Verdura di stagione",q:"200g",m:"~50 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"16:30", name:"Spuntino", kcal:150, items:[
+          {f:"Frutta di stagione",q:"200g",m:"~100 kcal"},
+          {f:"Albumi sodi",q:"3",m:"~50 kcal · P:11g"},
+        ]},
+        { time:"19:30", name:"Cena", kcal:560, items:[
+          {f:"Petto di tacchino / pollo",q:"200g",m:"~220 kcal · P:48g"},
+          {f:"Quinoa",q:"70g secco",m:"~250 kcal · C:44g P:9g"},
+          {f:"Verdure al vapore",q:"abbondanti",m:"~50 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+      ]
+    }
+  },
+  2: { // Fase 2 - Forza
+    note: "Deficit leggero: -150 kcal. Più carboidrati nei giorni di allenamento per supportare le sessioni di forza. Proteine invariate.",
+    train: {
+      kcal: 2350, prot: 170, carb: 255, fat: 65,
+      meals: [
+        { time:"07:00", name:"Colazione", kcal:480, items:[
+          {f:"Fiocchi d'avena",q:"100g",m:"~380 kcal · C:68g P:13g"},
+          {f:"Proteine del siero (whey)",q:"1 misurino (30g)",m:"~120 kcal · P:24g"},
+          {f:"Latte parziale",q:"200ml",m:"~100 kcal"},
+          {f:"Miele",q:"1 cucchiaino",m:"~25 kcal"},
+        ]},
+        { time:"10:00", name:"Pre-workout", kcal:290, items:[
+          {f:"Riso soffiato / rice cakes",q:"30g",m:"~115 kcal · C:26g"},
+          {f:"Yogurt greco 0%",q:"170g",m:"~95 kcal · P:17g"},
+          {f:"Marmellata senza zucchero",q:"1 cucchiaio",m:"~30 kcal"},
+          {f:"Frutta",q:"100g",m:"~50 kcal"},
+        ]},
+        { time:"13:00", name:"Pranzo post-workout", kcal:640, items:[
+          {f:"Petto di pollo / manzo magro",q:"200g",m:"~340 kcal · P:58g"},
+          {f:"Pasta integrale",q:"90g secco",m:"~320 kcal · C:63g P:12g"},
+          {f:"Verdure",q:"200g",m:"~50 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"16:30", name:"Spuntino", kcal:200, items:[
+          {f:"Fiocchi di latte",q:"200g",m:"~180 kcal · P:28g"},
+          {f:"Frutta",q:"100g",m:"~50 kcal"},
+        ]},
+        { time:"20:00", name:"Cena", kcal:600, items:[
+          {f:"Salmone / bistecca magra",q:"220g",m:"~350 kcal · P:46g"},
+          {f:"Patate dolci",q:"200g",m:"~172 kcal · C:40g"},
+          {f:"Broccoli / spinaci",q:"abbondanti",m:"~50 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"22:00", name:"Pre-nanna", kcal:140, items:[
+          {f:"Fiocchi di latte",q:"120g",m:"~110 kcal · P:17g"},
+          {f:"Cacao amaro",q:"1 cucchiaino",m:"~15 kcal"},
+        ]},
+      ]
+    },
+    rest: {
+      kcal: 2050, prot: 170, carb: 185, fat: 68,
+      meals: [
+        { time:"08:00", name:"Colazione", kcal:400, items:[
+          {f:"Uova intere",q:"3",m:"~210 kcal · P:18g"},
+          {f:"Pane integrale",q:"60g",m:"~150 kcal · C:30g"},
+          {f:"Avocado",q:"½",m:"~120 kcal · F:10g"},
+          {f:"Caffè",q:"1",m:"—"},
+        ]},
+        { time:"11:00", name:"Spuntino", kcal:190, items:[
+          {f:"Yogurt greco 0%",q:"200g",m:"~115 kcal · P:20g"},
+          {f:"Mandorle",q:"15g",m:"~90 kcal · F:7g"},
+        ]},
+        { time:"13:30", name:"Pranzo", kcal:560, items:[
+          {f:"Tonno / pesce bianco",q:"180g",m:"~180 kcal · P:40g"},
+          {f:"Farro / orzo",q:"70g secco",m:"~245 kcal · C:51g P:8g"},
+          {f:"Verdure miste",q:"300g",m:"~70 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"16:30", name:"Spuntino", kcal:160, items:[
+          {f:"Ricotta magra",q:"150g",m:"~130 kcal · P:18g"},
+          {f:"Frutta di stagione",q:"80g",m:"~40 kcal"},
+        ]},
+        { time:"19:30", name:"Cena", kcal:580, items:[
+          {f:"Petto di pollo / tacchino",q:"220g",m:"~240 kcal · P:52g"},
+          {f:"Legumi",q:"180g cotti",m:"~200 kcal · C:33g P:13g"},
+          {f:"Insalata / verdure",q:"abbondanti",m:"~50 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+      ]
+    }
+  },
+  3: { // Fase 3 - Intensità
+    note: "Deficit più marcato: -350 kcal. Carboidrati ridotti nei giorni di riposo. Proteine massimizzate per proteggere il muscolo durante la perdita di grasso.",
+    train: {
+      kcal: 2100, prot: 175, carb: 210, fat: 60,
+      meals: [
+        { time:"06:30", name:"Colazione pre-allenamento", kcal:420, items:[
+          {f:"Fiocchi d'avena",q:"80g",m:"~305 kcal · C:54g"},
+          {f:"Whey protein",q:"1 misurino",m:"~120 kcal · P:24g"},
+          {f:"Latte scremato",q:"150ml",m:"~55 kcal"},
+          {f:"Cannella",q:"a piacere",m:"—"},
+        ]},
+        { time:"10:00", name:"Spuntino pre/post workout", kcal:220, items:[
+          {f:"Banana",q:"1",m:"~90 kcal · C:23g"},
+          {f:"Fiocchi di latte",q:"150g",m:"~135 kcal · P:22g"},
+        ]},
+        { time:"13:00", name:"Pranzo", kcal:580, items:[
+          {f:"Petto di pollo / manzo magro",q:"220g",m:"~370 kcal · P:64g"},
+          {f:"Riso basmati",q:"70g secco",m:"~245 kcal · C:54g"},
+          {f:"Verdure crude/grigliate",q:"300g",m:"~60 kcal"},
+          {f:"Limone + olio EVO",q:"½ + 1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"16:30", name:"Spuntino", kcal:160, items:[
+          {f:"Yogurt greco 0%",q:"150g",m:"~85 kcal · P:15g"},
+          {f:"Whey protein",q:"½ misurino",m:"~60 kcal · P:12g"},
+          {f:"Frutti di bosco",q:"80g",m:"~35 kcal"},
+        ]},
+        { time:"19:30", name:"Cena", kcal:560, items:[
+          {f:"Salmone / pesce azzurro",q:"220g",m:"~310 kcal · P:44g F:14g"},
+          {f:"Verdure al vapore abbondanti",q:"400g",m:"~80 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+          {f:"Patate (solo Fase 3 training)",q:"100g",m:"~80 kcal · C:18g"},
+        ]},
+        { time:"22:00", name:"Pre-nanna", kcal:160, items:[
+          {f:"Fiocchi di latte",q:"180g",m:"~160 kcal · P:26g"},
+        ]},
+      ]
+    },
+    rest: {
+      kcal: 1850, prot: 175, carb: 140, fat: 65,
+      meals: [
+        { time:"08:00", name:"Colazione low-carb", kcal:360, items:[
+          {f:"Uova intere",q:"4",m:"~280 kcal · P:24g F:19g"},
+          {f:"Spinaci saltati",q:"150g",m:"~35 kcal"},
+          {f:"Olio EVO",q:"½ cucchiaio",m:"~45 kcal"},
+          {f:"Caffè",q:"1",m:"—"},
+        ]},
+        { time:"11:00", name:"Spuntino", kcal:150, items:[
+          {f:"Yogurt greco 0%",q:"200g",m:"~115 kcal · P:20g"},
+          {f:"Noci",q:"10g",m:"~65 kcal · F:6g"},
+        ]},
+        { time:"13:30", name:"Pranzo", kcal:500, items:[
+          {f:"Petto di pollo / tacchino",q:"250g",m:"~275 kcal · P:60g"},
+          {f:"Legumi",q:"150g cotti",m:"~165 kcal · C:27g P:10g"},
+          {f:"Insalata mista",q:"abbondante",m:"~30 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"16:30", name:"Spuntino", kcal:140, items:[
+          {f:"Ricotta magra",q:"180g",m:"~155 kcal · P:22g"},
+          {f:"Cannella + stevia",q:"a piacere",m:"—"},
+        ]},
+        { time:"19:30", name:"Cena", kcal:560, items:[
+          {f:"Bistecca magra / merluzzo",q:"250g",m:"~300 kcal · P:58g"},
+          {f:"Verdure grigliate abbondanti",q:"400g",m:"~80 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+          {f:"Brodo vegetale",q:"a piacere",m:"~10 kcal"},
+        ]},
+        { time:"22:00", name:"Pre-nanna", kcal:140, items:[
+          {f:"Fiocchi di latte",q:"160g",m:"~145 kcal · P:23g"},
+        ]},
+      ]
+    }
+  },
+  deload: {
+    note: "Settimana di scarico = manutenzione calorica. Nessun deficit. Il corpo si ripara e consolida i progressi. Mantieni le proteine alte.",
+    train: {
+      kcal: 2450, prot: 160, carb: 270, fat: 70,
+      meals: [
+        { time:"07:00", name:"Colazione", kcal:480, items:[
+          {f:"Fiocchi d'avena",q:"100g",m:"~380 kcal · C:68g"},
+          {f:"Latte intero",q:"200ml",m:"~125 kcal"},
+          {f:"Frutta fresca",q:"150g",m:"~75 kcal"},
+        ]},
+        { time:"10:00", name:"Spuntino", kcal:250, items:[
+          {f:"Yogurt greco",q:"150g",m:"~85 kcal"},
+          {f:"Granola",q:"30g",m:"~130 kcal · C:20g"},
+          {f:"Miele",q:"1 cucchiaino",m:"~25 kcal"},
+        ]},
+        { time:"13:00", name:"Pranzo", kcal:650, items:[
+          {f:"Petto di pollo / pesce",q:"180g",m:"~300 kcal · P:54g"},
+          {f:"Pasta / riso",q:"100g secco",m:"~350 kcal · C:78g"},
+          {f:"Verdure",q:"200g",m:"~50 kcal"},
+          {f:"Olio EVO",q:"1 cucchiaio",m:"~90 kcal"},
+        ]},
+        { time:"16:30", name:"Spuntino libero", kcal:300, items:[
+          {f:"Frutta + frutta secca",q:"a piacere",m:"~200 kcal"},
+          {f:"Cioccolato fondente >80%",q:"20g",m:"~110 kcal"},
+        ]},
+        { time:"20:00", name:"Cena", kcal:620, items:[
+          {f:"Proteina a scelta",q:"200g",m:"~300 kcal"},
+          {f:"Carboidrati a scelta",q:"moderati",m:"~220 kcal"},
+          {f:"Verdure abbondanti",q:"300g",m:"~60 kcal"},
+        ]},
+      ]
+    },
+    rest: {
+      kcal: 2300, prot: 155, carb: 245, fat: 70,
+      meals: [
+        { time:"08:00", name:"Colazione", kcal:450, items:[
+          {f:"Qualsiasi colazione equilibrata",q:"—",m:"~450 kcal"},
+        ]},
+        { time:"13:00", name:"Pranzo", kcal:650, items:[
+          {f:"Pasto completo a scelta",q:"—",m:"~650 kcal"},
+        ]},
+        { time:"16:30", name:"Spuntino", kcal:250, items:[
+          {f:"Snack a scelta",q:"—",m:"~250 kcal"},
+        ]},
+        { time:"20:00", name:"Cena", kcal:650, items:[
+          {f:"Pasto completo a scelta",q:"—",m:"~650 kcal"},
+          {f:"💡 Settimana di scarico: goditi un pasto libero!",q:"",m:""},
+        ]},
+      ]
+    }
+  }
+};
+
+const DIET_RULES = [
+  {icon:"💧", text:"<strong>Acqua: 2.5-3 litri/giorno.</strong> Idratazione critica per prestazioni e recupero muscolare."},
+  {icon:"🥚", text:"<strong>Proteine ad ogni pasto.</strong> Distribuisci i 160-175g durante la giornata, non accumularli a cena."},
+  {icon:"⏰", text:"<strong>Carboidrati attorno all'allenamento.</strong> Pre-workout per energia, post-workout per recupero glicogeno."},
+  {icon:"🛑", text:"<strong>Evita alcol nei giorni di allenamento.</strong> Blocca la sintesi proteica e interferisce col recupero."},
+  {icon:"😴", text:"<strong>Dormi 7-9 ore.</strong> Il 70% della crescita muscolare avviene di notte. È parte della dieta."},
+  {icon:"🧂", text:"<strong>Condimenti a zero calorie:</strong> limone, aceto, spezie, erbe aromatiche — usali liberamente."},
+  {icon:"📏", text:"<strong>Non pesare tutto ossessivamente.</strong> Pesa i cibi secchi/crudi per 1-2 settimane, poi impara a stimare."},
+  {icon:"🍫", text:"<strong>1 sgarro a settimana è ok.</strong> Non è un fallimento, è una strategia per sostenere il piano nel tempo."},
+];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let currentWeek=parseInt(localStorage.getItem('wt_week')||'1');
+let currentSess=localStorage.getItem('wt_sess')||'Upper A';
+let mainView=localStorage.getItem('wt_main')||'workout'; // 'workout' | 'diet'
+let dayType=localStorage.getItem('wt_day')||'train';   // 'train' | 'rest'
+
+const sKey=(w,s,e,st,f)=>`wt:w${w}:${s.replace(/ /g,'_')}:e${e}:s${st}:${f}`;
+const nKey=(w,s)=>`wt:note:w${w}:${s.replace(/ /g,'_')}`;
+const dKey=(w,s)=>`wt:done:w${w}:${s.replace(/ /g,'_')}`;
+const get=(w,s,e,st,f)=>localStorage.getItem(sKey(w,s,e,st,f))||'';
+const set_=(w,s,e,st,f,v)=>localStorage.setItem(sKey(w,s,e,st,f),v);
+const getNote=()=>localStorage.getItem(nKey(currentWeek,currentSess))||'';
+const setNote=v=>localStorage.setItem(nKey(currentWeek,currentSess),v);
+const isDone=()=>localStorage.getItem(dKey(currentWeek,currentSess))==='true';
+
+function toggleDone(){
+  localStorage.setItem(dKey(currentWeek,currentSess),!isDone());
+  render();
+}
+function changeWeek(d){ currentWeek=Math.max(1,Math.min(12,currentWeek+d)); localStorage.setItem('wt_week',currentWeek); render(); window.scrollTo(0,0); }
+function switchMain(v){ mainView=v; localStorage.setItem('wt_main',v); render(); window.scrollTo(0,0); }
+function setDayType(t){ dayType=t; localStorage.setItem('wt_day',t); renderDiet(); }
+
+function parseDefReps(r){
+  if(!r) return '';
+  const m=r.match(/^(\d+)-(\d+)/); if(m) return m[2];
+  const n=r.match(/^(\d+)/); return n?n[1]:'';
+}
+function effectiveSets(ex){ return isDeload(currentWeek)?Math.max(2,Math.round(ex.s*0.75)):ex.s; }
+
+// ─── RENDER SHARED ─────────────────────────────────────────────────────────────
+function renderShared(){
+  const phase=getPhase(currentWeek), deload=isDeload(currentWeek), pi=PHASES[phase];
+  localStorage.setItem('wt_week',currentWeek);
+
+  // Main tabs
+  document.getElementById('tab-workout').className='main-tab'+(mainView==='workout'?' active':'');
+  document.getElementById('tab-diet').className='main-tab'+(mainView==='diet'?' active':'');
+
+  // Week
+  document.getElementById('week-label').textContent=`Settimana ${currentWeek}`;
+  const badge=document.getElementById('phase-badge');
+  badge.textContent=deload?'⬇ Scarico':`${pi.label} · ${pi.sub}`;
+  badge.style.background=deload?'#221a00':pi.color+'22';
+  badge.style.color=deload?'#F59E0B':pi.color;
+  document.getElementById('week-desc').textContent=deload?'Riduci tutti i carichi del 40-50%. Recupera.':pi.desc;
+
+  // Timeline
+  const tl=document.getElementById('timeline'); tl.innerHTML='';
+  for(let w=1;w<=12;w++){
+    const ph=getPhase(w),dl=isDeload(w),cur=w===currentWeek;
+    const allDone=SESSION_ORDER.every(s=>localStorage.getItem(dKey(w,s))==='true');
+    const d=document.createElement('div'); d.className='tl-week';
+    d.style.height=cur?'16px':'10px';
+    d.style.background=dl?'#221a00':allDone?PHASES[ph].color:cur?PHASES[ph].color+'60':'#181818';
+    d.style.border=cur?`1px solid ${PHASES[ph].color}`:'1px solid transparent';
+    if(cur){const dot=document.createElement('div');dot.className='tl-dot';dot.style.background=PHASES[ph].color;d.appendChild(dot);}
+    d.onclick=()=>{currentWeek=w;render();};
+    tl.appendChild(d);
+  }
+
+  // Session tabs (always visible)
+  const tabs=document.getElementById('sess-tabs'); tabs.innerHTML='';
+  const sessions=SESSIONS[phase];
+  SESSION_ORDER.forEach(s=>{
+    const sd=sessions[s],active=s===currentSess,done=localStorage.getItem(dKey(currentWeek,s))==='true';
+    const b=document.createElement('button'); b.className='tab-btn';
+    b.textContent=s;
+    b.style.background=active?sd.dimColor:'#111';
+    b.style.color=active?sd.color:done?sd.color+'50':'#444';
+    b.style.outline=active?`1.5px solid ${sd.color}`:'none';
+    if(done){const ck=document.createElement('span');ck.className='tab-check';ck.textContent='✓';ck.style.color=sd.color;b.appendChild(ck);}
+    b.onclick=()=>{currentSess=s;localStorage.setItem('wt_sess',s);if(mainView!=='workout'){switchMain('workout');}else{render();}};
+    tabs.appendChild(b);
+  });
+}
+
+// ─── RENDER WORKOUT ────────────────────────────────────────────────────────────
+function renderWorkout(){
+  const phase=getPhase(currentWeek),deload=isDeload(currentWeek);
+  const sessions=SESSIONS[phase], sess=sessions[currentSess];
+
+  document.getElementById('sess-title').textContent=`${sess.icon} ${sess.label}`;
+  document.getElementById('sess-title').style.color=sess.color;
+  document.getElementById('sess-sub').textContent=sess.sub+(deload?' · serie ridotte -25%':'');
+  const db=document.getElementById('done-btn');
+  db.textContent=isDone()?'✓ FATTO':'SEGNA FATTO';
+  db.style.background=isDone()?sess.color:'#161616';
+  db.style.color=isDone()?'#000':'#444';
+
+  const exDiv=document.getElementById('exercises'); exDiv.innerHTML='';
+  sess.ex.forEach((ex,ei)=>{
+    const sets=effectiveSets(ex);
+    const card=document.createElement('div'); card.className='ex-card';
+    card.style.borderColor=ex.cardio?'#131313':ex.superset?sess.color+'30':ex.dropset?'#F59E0B28':'#1a1a1a';
+
+    const head=document.createElement('div');
+    head.className='ex-head'+(ex.cardio?' cardio':'');
+    const nd=document.createElement('div'); nd.style.flex='1';
+    const ne=document.createElement('div'); ne.className='ex-name';
+    ne.textContent=ex.n;
+    ne.style.color=ex.cardio?'#2e2e2e':ex.superset?sess.color:ex.dropset?'#F59E0B':'#b0b0b0';
+    nd.appendChild(ne);
+    if(ex.note){const noel=document.createElement('div');noel.className='ex-note';noel.textContent='💡 '+ex.note;nd.appendChild(noel);}
+    head.appendChild(nd);
+    if(!ex.cardio){const meta=document.createElement('div');meta.className='ex-meta';meta.innerHTML=`${sets}×${ex.r}<br><span style="color:#1e1e1e">rec ${ex.rest}</span>`;head.appendChild(meta);}
+    card.appendChild(head);
+
+    if(!ex.cardio){
+      const sg=document.createElement('div'); sg.className='sets-grid';
+      const sh=document.createElement('div'); sh.className='sets-header';
+      sh.innerHTML='<span>#</span><span>KG</span><span>REPS</span><span>SETT. PREC.</span>';
+      sg.appendChild(sh);
+      for(let si=0;si<sets;si++){
+        const row=document.createElement('div'); row.className='set-row';
+        const num=document.createElement('div'); num.className='set-num'; num.textContent=si+1; row.appendChild(num);
+        const kgIn=document.createElement('input'); kgIn.type='number'; kgIn.inputMode='decimal';
+        kgIn.className='set-input'; kgIn.placeholder='—'; kgIn.style.color=sess.color;
+        kgIn.value=get(currentWeek,currentSess,ei,si,'weight');
+        kgIn.addEventListener('input',function(){set_(currentWeek,currentSess,ei,si,'weight',this.value);});
+        row.appendChild(kgIn);
+        const rpIn=document.createElement('input'); rpIn.type='number'; rpIn.inputMode='numeric';
+        rpIn.className='set-input'; rpIn.placeholder='—'; rpIn.style.color='#d0d0d0';
+        rpIn.value=get(currentWeek,currentSess,ei,si,'reps')||parseDefReps(ex.r);
+        rpIn.addEventListener('input',function(){set_(currentWeek,currentSess,ei,si,'reps',this.value);});
+        row.appendChild(rpIn);
+        const prev=document.createElement('div'); prev.className='set-prev';
+        const pw=currentWeek>1?get(currentWeek-1,currentSess,ei,si,'weight'):'';
+        const pr=currentWeek>1?get(currentWeek-1,currentSess,ei,si,'reps'):'';
+        prev.textContent=(pw||pr)?`${pw||'—'}kg ×${pr||'—'}`:'—';
+        row.appendChild(prev);
+        sg.appendChild(row);
+      }
+      card.appendChild(sg);
+    }
+    exDiv.appendChild(card);
+  });
+
+  // Notes
+  const ns=document.createElement('div'); ns.className='notes-section';
+  ns.innerHTML='<div class="notes-label">Note sessione</div>';
+  const ta=document.createElement('textarea'); ta.className='notes-input'; ta.rows=3;
+  ta.placeholder='Come ti sei sentito? Dolori? Energia?'; ta.value=getNote();
+  ta.addEventListener('input',function(){setNote(this.value);});
+  ns.appendChild(ta); exDiv.appendChild(ns);
+
+  // Auto-save label
+  const sl=document.createElement('div');
+  sl.style.cssText='text-align:center;font-size:9px;color:#222;letter-spacing:1px;margin-bottom:20px;';
+  sl.textContent='✓ DATI SALVATI AUTOMATICAMENTE'; exDiv.appendChild(sl);
+
+  // History
+  const hist=document.createElement('div'); hist.className='history-section';
+  hist.innerHTML='<div class="history-title">Storico 12 settimane</div>';
+  for(let w=1;w<=12;w++){
+    const ph=getPhase(w),dl=isDeload(w),cur=w===currentWeek;
+    const row=document.createElement('div'); row.className='history-row';
+    row.style.background=cur?'#131313':'transparent';
+    row.style.borderLeftColor=cur?PHASES[ph].color:'transparent';
+    row.innerHTML=`<div class="history-info"><span class="history-week" style="color:${cur?'#666':'#252525'}">${cur?'→ ':''}Sett. ${w}</span><span class="history-phase" style="color:${dl?'#F59E0B30':PHASES[ph].color+'30'}">${dl?'scarico':PHASES[ph].sub}</span></div><div class="history-dots">${SESSION_ORDER.map(s=>`<div class="history-dot" style="background:${localStorage.getItem(dKey(w,s))==='true'?SESSIONS[getPhase(w)][s].color:'#181818'}"></div>`).join('')}</div>`;
+    row.onclick=()=>{currentWeek=w;render();window.scrollTo(0,0);};
+    hist.appendChild(row);
+  }
+  exDiv.appendChild(hist);
+}
+
+// ─── RENDER DIET ───────────────────────────────────────────────────────────────
+function renderDiet(){
+  const phase=getPhase(currentWeek);
+  const deload=isDeload(currentWeek);
+  const dietPhase=deload?DIET.deload:DIET[phase];
+  const plan=dayType==='train'?dietPhase.train:dietPhase.rest;
+
+  // Toggle buttons
+  const btnTrain=document.getElementById('btn-train');
+  const btnRest=document.getElementById('btn-rest');
+  const phColor=deload?'#F59E0B':PHASES[phase].color;
+  btnTrain.style.background=dayType==='train'?phColor:'#111';
+  btnTrain.style.color=dayType==='train'?'#000':'#444';
+  btnRest.style.background=dayType==='rest'?phColor:'#111';
+  btnRest.style.color=dayType==='rest'?'#000':'#444';
+
+  const dc=document.getElementById('diet-content'); dc.innerHTML='';
+
+  // Macro summary cards
+  const maxProt=180,maxCarb=280,maxFat=80;
+  const protPct=Math.round((plan.prot*4/plan.kcal)*100);
+  const carbPct=Math.round((plan.carb*4/plan.kcal)*100);
+  const fatPct=Math.round((plan.fat*9/plan.kcal)*100);
+
+  dc.innerHTML+=`
+    <div class="macro-bar-wrap">
+      <div class="macro-title">Obiettivi giornalieri</div>
+      <div class="macro-cards">
+        <div class="macro-card">
+          <div class="macro-card-val" style="color:${phColor}">${plan.kcal}</div>
+          <div class="macro-card-unit">kcal</div>
+          <div class="macro-card-label">TOTALE</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-card-val" style="color:#3B82F6">${plan.prot}g</div>
+          <div class="macro-card-unit">${protPct}%</div>
+          <div class="macro-card-label">PROTEINE</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-card-val" style="color:#F59E0B">${plan.carb}g</div>
+          <div class="macro-card-unit">${carbPct}%</div>
+          <div class="macro-card-label">CARBO</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-card-val" style="color:#10B981">${plan.fat}g</div>
+          <div class="macro-card-unit">${fatPct}%</div>
+          <div class="macro-card-label">GRASSI</div>
+        </div>
+      </div>
+      <div class="macro-split">
+        <div class="macro-split-row">
+          <span class="macro-split-name" style="color:#3B82F6">Proteine</span>
+          <div class="macro-split-bar-bg"><div class="macro-split-bar" style="width:${Math.round(plan.prot/maxProt*100)}%;background:#3B82F6"></div></div>
+          <span class="macro-split-val" style="color:#3B82F6">${plan.prot}g · ${plan.prot*4} kcal</span>
+        </div>
+        <div class="macro-split-row">
+          <span class="macro-split-name" style="color:#F59E0B">Carboidrati</span>
+          <div class="macro-split-bar-bg"><div class="macro-split-bar" style="width:${Math.round(plan.carb/maxCarb*100)}%;background:#F59E0B"></div></div>
+          <span class="macro-split-val" style="color:#F59E0B">${plan.carb}g · ${plan.carb*4} kcal</span>
+        </div>
+        <div class="macro-split-row">
+          <span class="macro-split-name" style="color:#10B981">Grassi</span>
+          <div class="macro-split-bar-bg"><div class="macro-split-bar" style="width:${Math.round(plan.fat/maxFat*100)}%;background:#10B981"></div></div>
+          <span class="macro-split-val" style="color:#10B981">${plan.fat}g · ${plan.fat*9} kcal</span>
+        </div>
+      </div>
+    </div>`;
+
+  // Phase note
+  dc.innerHTML+=`<div class="diet-note"><div class="diet-note-title">📋 Nota Fase</div><div class="diet-note-text">${dietPhase.note}</div></div>`;
+
+  // Meals
+  const ms=document.createElement('div'); ms.className='meals-section';
+  ms.innerHTML='<div class="meals-label">Piano pasti</div>';
+  plan.meals.forEach((meal,mi)=>{
+    const card=document.createElement('div'); card.className='meal-card';
+    const head=document.createElement('div'); head.className='meal-head';
+    head.innerHTML=`<div><div class="meal-time">${meal.time}</div><div class="meal-name">${meal.name}</div></div><div class="meal-kcal" style="color:${phColor}">${meal.kcal} kcal</div>`;
+    const body=document.createElement('div'); body.className='meal-body'; body.id=`meal-${mi}`;
+    meal.items.forEach(item=>{
+      if(!item.f) return;
+      const row=document.createElement('div'); row.className='meal-item';
+      row.innerHTML=`<div><div class="meal-item-name">${item.f}</div><div class="meal-item-macro">${item.m}</div></div><div class="meal-item-qty">${item.q}</div>`;
+      body.appendChild(row);
+    });
+    head.onclick=()=>{body.classList.toggle('open');};
+    card.appendChild(head); card.appendChild(body);
+    ms.appendChild(card);
+  });
+  dc.appendChild(ms);
+
+  // Rules
+  const rs=document.createElement('div'); rs.className='rules-section';
+  rs.innerHTML='<div class="rules-title">Regole fondamentali</div>';
+  DIET_RULES.forEach(rule=>{
+    const item=document.createElement('div'); item.className='rule-item';
+    item.innerHTML=`<span class="rule-icon">${rule.icon}</span><span class="rule-text">${rule.text}</span>`;
+    rs.appendChild(item);
+  });
+  dc.appendChild(rs);
+}
+
+// ─── MAIN RENDER ───────────────────────────────────────────────────────────────
+function render(){
+  renderShared();
+  if(mainView==='workout'){
+    document.getElementById('workout-view').style.display='block';
+    document.getElementById('diet-view').style.display='none';
+    renderWorkout();
+  } else {
+    document.getElementById('workout-view').style.display='none';
+    document.getElementById('diet-view').style.display='block';
+    renderDiet();
+  }
+}
+
+window.addEventListener('load', render);
+</script>
+</body>
+</html>
